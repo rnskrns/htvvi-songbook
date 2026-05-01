@@ -98,39 +98,6 @@
             font-size: 1rem;
         }
 
-        .admin-toggle-btn {
-            background: white;
-            border: 2px solid var(--point-yellow);
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-            color: #d97706;
-        }
-
-        .admin-toggle-btn.active {
-            background: var(--active-skyblue);
-            color: var(--accent-blue);
-            border-color: var(--accent-blue);
-        }
-
-        #addSongBtn {
-            display: none;
-            background: var(--active-skyblue);
-            color: #0369a1;
-            border: 1px solid var(--accent-blue);
-            padding: 12px 20px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-bottom: 15px;
-            align-self: flex-end;
-        }
-
         .song-item {
             background: white;
             padding: 15px 25px;
@@ -150,31 +117,7 @@
         .song-title { font-weight: 700; font-size: 1.1rem; display: block; }
         .song-artist { font-size: 0.9rem; color: var(--text-sub); }
 
-        .admin-controls {
-            display: none;
-            gap: 8px;
-        }
-
-        .link-edit-btn {
-            background: var(--active-skyblue);
-            color: #0369a1;
-            border: 1px solid var(--accent-blue);
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.8rem;
-        }
-
-        .delete-btn {
-            background: #fff1f2;
-            color: #ef4444;
-            border: 1px solid #fecdd3;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.8rem;
-        }
-
+        /* 브라우저 팝업 */
         .modal {
             display: none;
             position: fixed;
@@ -184,24 +127,6 @@
             justify-content: center;
             align-items: center;
             z-index: 1000;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 20px;
-            width: 350px;
-            text-align: center;
-            border: 3px solid var(--active-skyblue);
-        }
-
-        .modal-content input {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: 1px solid var(--border-yellow);
-            border-radius: 8px;
-            box-sizing: border-box;
         }
 
         .browser-container {
@@ -238,20 +163,13 @@
             width: 100%;
             border: none;
         }
-
-        .modal-btns { display: flex; gap: 10px; margin-top: 15px; }
-        .modal-btns button {
-            flex: 1; padding: 12px; border-radius: 8px; cursor: pointer; border: none; font-weight: bold;
-        }
-        .btn-confirm { background: var(--active-skyblue); color: #0369a1; }
-        .btn-cancel { background: #f3f4f6; color: #6b7280; }
     </style>
 </head>
 <body>
 
     <div class="sidebar">
         <div class="info-box">
-            🐤 HTVVI Song Book<br> <b>곡 수: <span id="songCount">0</span></b>
+            🐤 HTVVI Song Book<br> <b>공개 목록: <span id="songCount">0</span></b>
         </div>
         <div class="artist-grid" id="artistList"></div>
     </div>
@@ -259,49 +177,9 @@
     <div class="main-content">
         <div class="header">
             <input type="text" class="search-bar" id="searchInput" placeholder="노래나 가수를 검색하세요" onkeyup="searchSongs()">
-            <button class="admin-toggle-btn" id="adminIcon" onclick="openAdminModal()">
-                <span class="material-symbols-outlined">settings</span>
-            </button>
         </div>
 
-        <button id="addSongBtn" onclick="openAddModal()">+ 노래 추가하기</button>
         <div id="songList"></div>
-    </div>
-
-    <!-- 관리자 인증 모달: 비밀번호 힌트 삭제 -->
-    <div class="modal" id="adminModal">
-        <div class="modal-content">
-            <h3>관리자 인증</h3>
-            <input type="password" id="adminPassword" placeholder="비밀번호를 입력하세요">
-            <div class="modal-btns">
-                <button class="btn-confirm" onclick="checkPassword()">확인</button>
-                <button class="btn-cancel" onclick="closeModal('adminModal')">취소</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="linkModal">
-        <div class="modal-content">
-            <h3>페이지 링크 추가</h3>
-            <p id="targetSongName" style="font-size: 0.9rem; color: var(--accent-blue);"></p>
-            <input type="text" id="editUrl" placeholder="https://를 포함한 주소 입력">
-            <div class="modal-btns">
-                <button class="btn-confirm" onclick="saveLink()">저장</button>
-                <button class="btn-cancel" onclick="closeModal('linkModal')">취소</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal" id="addModal">
-        <div class="modal-content">
-            <h3>새 노래 등록</h3>
-            <input type="text" id="newTitle" placeholder="노래 제목">
-            <input type="text" id="newArtist" placeholder="가수 이름">
-            <div class="modal-btns">
-                <button class="btn-confirm" onclick="addSong()">저장</button>
-                <button class="btn-cancel" onclick="closeModal('addModal')">취소</button>
-            </div>
-        </div>
     </div>
 
     <div class="modal" id="browserModal">
@@ -315,18 +193,19 @@
     </div>
 
     <script>
-        let songs = JSON.parse(localStorage.getItem('htvvi_songs')) || [
-            { id: 1, title: "기본 노래 예시", artist: "HTVVI", url: "" }
+        /**
+         * [HTVVI님 필독!]
+         * 여기에 노래를 추가하면 사이트에 바로 반영됩니다.
+         * 형식: { id: 번호, title: "제목", artist: "가수", url: "주소" }
+         */
+        const songs = [
+            { id: 1, title: "기본 노래 예시", artist: "HTVVI", url: "https://www.youtube.com" },
+            { id: 2, title: "두 번째 곡", artist: "가수이름", url: "" },
+            { id: 3, title: "세 번째 곡", artist: "가수이름", url: "https://www.google.com" }
+            // 여기에 계속 추가하세요!
         ];
 
-        let isAdmin = false;
         let currentFilter = 'All';
-        let currentEditingId = null;
-        const ADMIN_PW = "0112"; // 관리자 비밀번호는 0112입니다.
-
-        function saveToLocal() {
-            localStorage.setItem('htvvi_songs', JSON.stringify(songs));
-        }
 
         function render() {
             const songListDiv = document.getElementById('songList');
@@ -342,10 +221,6 @@
                             <span class="song-title">${song.title} ${song.url ? '🎵' : ''}</span>
                             <span class="song-artist">${song.artist}</span>
                         </div>
-                        <div class="admin-controls" style="display: ${isAdmin ? 'flex' : 'none'}">
-                            <button class="link-edit-btn" onclick="openLinkModal(event, ${song.id})">링크추가</button>
-                            <button class="delete-btn" onclick="deleteSong(event, ${song.id})">삭제</button>
-                        </div>
                     </div>
                 `;
             });
@@ -358,8 +233,6 @@
             });
 
             document.getElementById('songCount').innerText = songs.length;
-            document.getElementById('addSongBtn').style.display = isAdmin ? 'block' : 'none';
-            document.getElementById('adminIcon').classList.toggle('active', isAdmin);
         }
 
         function openBrowser(url, title) {
@@ -377,61 +250,6 @@
             document.getElementById('browserIframe').src = '';
         }
 
-        function openLinkModal(e, id) {
-            e.stopPropagation();
-            currentEditingId = id;
-            const song = songs.find(s => s.id === id);
-            document.getElementById('targetSongName').innerText = `[${song.title}] 연결할 주소`;
-            document.getElementById('editUrl').value = song.url;
-            document.getElementById('linkModal').style.display = 'flex';
-        }
-
-        function saveLink() {
-            const newUrl = document.getElementById('editUrl').value;
-            const index = songs.findIndex(s => s.id === currentEditingId);
-            if (index !== -1) {
-                songs[index].url = newUrl;
-                saveToLocal();
-                closeModal('linkModal');
-                render();
-            }
-        }
-
-        function checkPassword() {
-            const pw = document.getElementById('adminPassword').value;
-            if(pw === ADMIN_PW) {
-                isAdmin = !isAdmin;
-                closeModal('adminModal');
-                document.getElementById('adminPassword').value = '';
-                render();
-            } else { 
-                alert("비밀번호가 올바르지 않습니다."); 
-                document.getElementById('adminPassword').value = '';
-            }
-        }
-
-        function addSong() {
-            const t = document.getElementById('newTitle').value;
-            const a = document.getElementById('newArtist').value;
-            if(t && a) {
-                songs.push({ id: Date.now(), title: t, artist: a, url: "" });
-                saveToLocal();
-                closeModal('addModal');
-                document.getElementById('newTitle').value = '';
-                document.getElementById('newArtist').value = '';
-                render();
-            }
-        }
-
-        function deleteSong(e, id) {
-            e.stopPropagation();
-            if(confirm("삭제하시겠습니까?")) {
-                songs = songs.filter(s => s.id !== id);
-                saveToLocal();
-                render();
-            }
-        }
-
         function searchSongs() {
             const term = document.getElementById('searchInput').value.toLowerCase();
             const items = document.getElementsByClassName('song-item');
@@ -441,9 +259,6 @@
         }
 
         function setFilter(a) { currentFilter = a; render(); }
-        function openAdminModal() { document.getElementById('adminModal').style.display = 'flex'; }
-        function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
         render();
     </script>
