@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTVVI Song Book</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-pastel-yellow: #fffdf0;
+            --point-yellow: #fef3c7;
+            --border-yellow: #fde68a;
+            --active-skyblue: #e0f2fe;
+            --accent-blue: #38bdf8;
+            --text-main: #4b5563;
+            --text-sub: #9ca3af;
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-pastel-yellow);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-right: 1px solid var(--border-yellow);
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .info-box {
+            background: var(--point-yellow);
+            border: 1px solid var(--border-yellow);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 0.85rem;
+            color: #b45309;
+        }
+
+        .artist-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .artist-btn {
+            padding: 10px;
+            border: 1px solid var(--border-yellow);
+            background: var(--bg-pastel-yellow);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .artist-btn.active {
+            background: var(--active-skyblue);
+            border-color: var(--accent-blue);
+            color: #0369a1;
+            font-weight: bold;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .search-bar {
+            flex: 1;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 2px solid var(--point-yellow);
+            background: white;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .admin-toggle-btn {
+            background: white;
+            border: 2px solid var(--point-yellow);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            color: #d97706;
+        }
+
+        .admin-toggle-btn.active {
+            background: var(--active-skyblue);
+            color: var(--accent-blue);
+            border-color: var(--accent-blue);
+        }
+
+        #addSongBtn {
+            display: none;
+            background: var(--active-skyblue);
+            color: #0369a1;
+            border: 1px solid var(--accent-blue);
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 15px;
+            align-self: flex-end;
+        }
+
+        .song-item {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--point-yellow);
+        }
+
+        .song-clickable {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .song-title { font-weight: 700; font-size: 1.1rem; display: block; }
+        .song-artist { font-size: 0.9rem; color: var(--text-sub); }
+
+        .admin-controls {
+            display: none;
+            gap: 8px;
+        }
+
+        .link-edit-btn {
+            background: var(--active-skyblue);
+            color: #0369a1;
+            border: 1px solid var(--accent-blue);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .delete-btn {
+            background: #fff1f2;
+            color: #ef4444;
+            border: 1px solid #fecdd3;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 350px;
+            text-align: center;
+            border: 3px solid var(--active-skyblue);
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid var(--border-yellow);
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .browser-container {
+            width: 95%;
+            height: 90%;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .browser-header {
+            background: #f3f4f6;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .close-browser {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .browser-iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+        }
+
+        .modal-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .modal-btns button {
+            flex: 1; padding: 12px; border-radius: 8px; cursor: pointer; border: none; font-weight: bold;
+        }
+        .btn-confirm { background: var(--active-skyblue); color: #0369a1; }
+        .btn-cancel { background: #f3f4f6; color: #6b7280; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="info-box">
+            🐤 HTVVI Song Book<br> <b>곡 수: <span id="songCount">0</span></b>
+        </div>
+        <div class="artist-grid" id="artistList"></div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <input type="text" class="search-bar" id="searchInput" placeholder="노래나 가수를 검색하세요" onkeyup="searchSongs()">
+            <button class="admin-toggle-btn" id="adminIcon" onclick="openAdminModal()">
+                <span class="material-symbols-outlined">settings</span>
+            </button>
+        </div>
+
+        <button id="addSongBtn" onclick="openAddModal()">+ 노래 추가하기</button>
+        <div id="songList"></div>
+    </div>
+
+    <!-- 관리자 인증 모달: 비밀번호 힌트 삭제 -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <h3>관리자 인증</h3>
+            <input type="password" id="adminPassword" placeholder="비밀번호를 입력하세요">
+            <div class="modal-btns">
+                <button class="btn-confirm" onclick="checkPassword()">확인</button>
+                <button class="btn-cancel" onclick="closeModal('adminModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="linkModal">
+        <div class="modal-content">
+            <h3>페이지 링크 추가</h3>
+            <p id="targetSongName" style="font-size: 0.9rem; color: var(--accent-blue);"></p>
+            <input type="text" id="editUrl" placeholder="https://를 포함한 주소 입력">
+            <div class="modal-btns">
+                <button class="btn-confirm" onclick="saveLink()">저장</button>
+                <button class="btn-cancel" onclick="closeModal('linkModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h3>새 노래 등록</h3>
+            <input type="text" id="newTitle" placeholder="노래 제목">
+            <input type="text" id="newArtist" placeholder="가수 이름">
+            <div class="modal-btns">
+                <button class="btn-confirm" onclick="addSong()">저장</button>
+                <button class="btn-cancel" onclick="closeModal('addModal')">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="browserModal">
+        <div class="browser-container">
+            <div class="browser-header">
+                <span id="browserTitle">HTVVI 브라우저</span>
+                <button class="close-browser" onclick="closeBrowser()">닫기</button>
+            </div>
+            <iframe id="browserIframe" class="browser-iframe"></iframe>
+        </div>
+    </div>
+
+    <script>
+        let songs = JSON.parse(localStorage.getItem('htvvi_songs')) || [
+            { id: 1, title: "기본 노래 예시", artist: "HTVVI", url: "" }
+        ];
+
+        let isAdmin = false;
+        let currentFilter = 'All';
+        let currentEditingId = null;
+        const ADMIN_PW = "0112"; // 관리자 비밀번호는 0112입니다.
+
+        function saveToLocal() {
+            localStorage.setItem('htvvi_songs', JSON.stringify(songs));
+        }
+
+        function render() {
+            const songListDiv = document.getElementById('songList');
+            const artistListDiv = document.getElementById('artistList');
+            
+            songListDiv.innerHTML = '';
+            const filtered = currentFilter === 'All' ? songs : songs.filter(s => s.artist === currentFilter);
+            
+            filtered.forEach(song => {
+                songListDiv.innerHTML += `
+                    <div class="song-item">
+                        <div class="song-clickable" onclick="openBrowser('${song.url}', '${song.title}')">
+                            <span class="song-title">${song.title} ${song.url ? '🎵' : ''}</span>
+                            <span class="song-artist">${song.artist}</span>
+                        </div>
+                        <div class="admin-controls" style="display: ${isAdmin ? 'flex' : 'none'}">
+                            <button class="link-edit-btn" onclick="openLinkModal(event, ${song.id})">링크추가</button>
+                            <button class="delete-btn" onclick="deleteSong(event, ${song.id})">삭제</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const artists = ['All', ...new Set(songs.map(s => s.artist))].sort();
+            artistListDiv.innerHTML = '';
+            artists.forEach(a => {
+                const active = currentFilter === a ? 'active' : '';
+                artistListDiv.innerHTML += `<button class="artist-btn ${active}" onclick="setFilter('${a}')">${a}</button>`;
+            });
+
+            document.getElementById('songCount').innerText = songs.length;
+            document.getElementById('addSongBtn').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('adminIcon').classList.toggle('active', isAdmin);
+        }
+
+        function openBrowser(url, title) {
+            if(!url) {
+                alert("등록된 링크가 없습니다.");
+                return;
+            }
+            document.getElementById('browserTitle').innerText = title;
+            document.getElementById('browserIframe').src = url;
+            document.getElementById('browserModal').style.display = 'flex';
+        }
+
+        function closeBrowser() {
+            document.getElementById('browserModal').style.display = 'none';
+            document.getElementById('browserIframe').src = '';
+        }
+
+        function openLinkModal(e, id) {
+            e.stopPropagation();
+            currentEditingId = id;
+            const song = songs.find(s => s.id === id);
+            document.getElementById('targetSongName').innerText = `[${song.title}] 연결할 주소`;
+            document.getElementById('editUrl').value = song.url;
+            document.getElementById('linkModal').style.display = 'flex';
+        }
+
+        function saveLink() {
+            const newUrl = document.getElementById('editUrl').value;
+            const index = songs.findIndex(s => s.id === currentEditingId);
+            if (index !== -1) {
+                songs[index].url = newUrl;
+                saveToLocal();
+                closeModal('linkModal');
+                render();
+            }
+        }
+
+        function checkPassword() {
+            const pw = document.getElementById('adminPassword').value;
+            if(pw === ADMIN_PW) {
+                isAdmin = !isAdmin;
+                closeModal('adminModal');
+                document.getElementById('adminPassword').value = '';
+                render();
+            } else { 
+                alert("비밀번호가 올바르지 않습니다."); 
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        function addSong() {
+            const t = document.getElementById('newTitle').value;
+            const a = document.getElementById('newArtist').value;
+            if(t && a) {
+                songs.push({ id: Date.now(), title: t, artist: a, url: "" });
+                saveToLocal();
+                closeModal('addModal');
+                document.getElementById('newTitle').value = '';
+                document.getElementById('newArtist').value = '';
+                render();
+            }
+        }
+
+        function deleteSong(e, id) {
+            e.stopPropagation();
+            if(confirm("삭제하시겠습니까?")) {
+                songs = songs.filter(s => s.id !== id);
+                saveToLocal();
+                render();
+            }
+        }
+
+        function searchSongs() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.getElementsByClassName('song-item');
+            Array.from(items).forEach(item => {
+                item.style.display = item.innerText.toLowerCase().includes(term) ? 'flex' : 'none';
+            });
+        }
+
+        function setFilter(a) { currentFilter = a; render(); }
+        function openAdminModal() { document.getElementById('adminModal').style.display = 'flex'; }
+        function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        render();
+    </script>
+</body>
+</html>
